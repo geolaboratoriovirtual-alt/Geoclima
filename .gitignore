@@ -1,0 +1,25 @@
+Dados Geo clima/
+node_modules
+**/node_modules
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+frontend/dist
+backend/.cache
+backend/*.log
+.env
+.env.*
+!.env.example
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+storage/rasters/*
+!storage/rasters/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
+*.tsbuildinfo
+.DS_Store

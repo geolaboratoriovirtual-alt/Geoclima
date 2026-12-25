@@ -1,0 +1,13 @@
+# Dependências leves para os testes puros e de API (sem GDAL ou stack geo obrigatória).
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+SQLAlchemy>=2.0,<2.1
+pydantic-settings>=2.6,<3
+httpx>=0.27,<1
+greenlet>=3
+pytest>=8,<9
+reportlab>=4,<6
+shapely>=2,<3
+pyproj>=3.6,<4
+pyshp>=2.3,<4
+openpyxl>=3.1,<4

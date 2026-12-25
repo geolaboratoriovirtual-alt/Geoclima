@@ -1,0 +1,7 @@
+# Dependências científicas opcionais de geoprocessamento.
+# Rasterio traz wheels próprias; GDAL CLI é instalado no Dockerfile.
+# Para os bindings osgeo, instale uma versão compatível com o GDAL do sistema.
+geopandas>=1.0,<2
+rasterio>=1.4,<2
+libpysal>=4.12,<5
+esda>=2.6,<3

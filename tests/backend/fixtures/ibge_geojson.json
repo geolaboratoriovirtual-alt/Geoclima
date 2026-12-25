@@ -1,0 +1,13 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"codarea": "3500101"},
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-46.7, -22.5], [-46.6, -22.5], [-46.6, -22.4], [-46.7, -22.4], [-46.7, -22.5]]]
+      }
+    }
+  ]
+}

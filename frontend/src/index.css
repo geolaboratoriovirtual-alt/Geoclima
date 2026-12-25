@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-950: #102e27;
+  --color-forest-900: #173f35;
+  --color-forest-800: #245447;
+  --color-forest-700: #316a58;
+  --color-moss-500: #769b62;
+  --color-moss-300: #b7cf9c;
+  --color-moss-100: #e3ecda;
+  --color-paper: #f4f5f0;
+  --color-surface: #fbfcf9;
+  --color-ink: #1e2925;
+  --color-muted: #69756f;
+  --color-line: #dce2da;
+  --color-water: #397c96;
+  --color-water-soft: #e2eef1;
+  --color-attention: #c47a32;
+  --color-alert: #b94e42;
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
+}
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #1e2925;
+  background: #f4f5f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+::selection { background: #b7cf9c; color: #102e27; }
+
+:focus-visible {
+  outline: 3px solid rgba(57, 124, 150, .55);
+  outline-offset: 3px;
+}
+
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: #bdc9bd transparent; }
+
+.page-enter { animation: page-enter .38s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.maplibregl-map { font-family: "DM Sans", sans-serif; }
+.maplibregl-ctrl-group { border: 1px solid #dce2da; box-shadow: 0 4px 16px rgba(16, 46, 39, .08); }
+.maplibregl-ctrl-group button { width: 36px; height: 36px; }
+.maplibregl-popup-content {
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 30px rgba(16, 46, 39, .16);
+  color: #173f35;
+  font-size: 12px;
+}
+.maplibregl-popup-tip { border-top-color: white; }
+
+.data-empty-pattern {
+  background-image: radial-gradient(#cbd5c7 0.7px, transparent 0.7px);
+  background-size: 9px 9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

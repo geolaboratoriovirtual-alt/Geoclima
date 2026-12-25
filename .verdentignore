@@ -1,0 +1,16 @@
+Dados Geo clima
+.env
+.env.*
+!.env.example
+node_modules
+frontend/node_modules
+frontend/dist
+data/raw
+data/processed
+storage/rasters
+storage/backups
+backend/.cache
+backend/*.log
+**/__pycache__
+**/*.pyc
+.pytest_cache

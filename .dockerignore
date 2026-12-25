@@ -1,0 +1,19 @@
+.git
+Dados Geo clima
+.gitignore
+node_modules
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.env
+.env.*
+!.env.example
+data/raw
+data/processed
+storage/rasters
+storage/backups
+backend/.cache
+backend/*.log
+verdent-design

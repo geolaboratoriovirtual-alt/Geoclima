@@ -1,0 +1,74 @@
+[
+  {
+    "id": 3500101,
+    "nome": "Águas de Lindoia",
+    "microrregiao": {
+      "id": 35001,
+      "nome": "Microrregião de teste",
+      "mesorregiao": {
+        "id": 3501,
+        "nome": "Mesorregião de teste",
+        "UF": {
+          "id": 35,
+          "sigla": "SP",
+          "nome": "São Paulo",
+          "regiao": {"id": 3, "sigla": "SE", "nome": "Sudeste"}
+        }
+      }
+    }
+  },
+  {
+    "id": 3549904,
+    "nome": "São José dos Campos",
+    "regiao-imediata": {
+      "id": 350001,
+      "nome": "Região Imediata de teste",
+      "regiao-intermediaria": {
+        "id": 3501,
+        "nome": "Região Intermediária de teste",
+        "UF": {
+          "id": 35,
+          "sigla": "SP",
+          "nome": "São Paulo",
+          "regiao": {"id": 3, "sigla": "SE", "nome": "Sudeste"}
+        }
+      }
+    }
+  },
+  {
+    "id": 3550308,
+    "nome": "São Paulo",
+    "microrregiao": {
+      "id": 35002,
+      "nome": "Microrregião de teste 2",
+      "mesorregiao": {
+        "id": 3501,
+        "nome": "Mesorregião de teste",
+        "UF": {
+          "id": 35,
+          "sigla": "SP",
+          "nome": "São Paulo",
+          "regiao": {"id": 3, "sigla": "SE", "nome": "Sudeste"}
+        }
+      }
+    }
+  },
+  {
+    "id": 3304557,
+    "nome": "Rio de Janeiro",
+    "microrregiao": {
+      "id": 33001,
+      "nome": "Microrregião de teste RJ",
+      "mesorregiao": {
+        "id": 3301,
+        "nome": "Mesorregião de teste RJ",
+        "UF": {
+          "id": 33,
+          "sigla": "RJ",
+          "nome": "Rio de Janeiro",
+          "regiao": {"id": 3, "sigla": "SE", "nome": "Sudeste"}
+        }
+      }
+    }
+  }
+]
