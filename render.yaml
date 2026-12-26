@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: geoclima-observatorio
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
