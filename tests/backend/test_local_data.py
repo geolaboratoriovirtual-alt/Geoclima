@@ -83,6 +83,9 @@ def test_local_population_area_and_note(local_client):
     assert body['density']['value_per_km2'] == 12
     assert body['vegetation_available'] is True
     assert body['soil_available'] is True
+    assert len(body['quality_checks']) == 5
+    assert body['quality_checks'][3]['dataset'] == 'Inundação'
+    assert body['quality_checks'][-1]['status'] == 'não realizada'
 
 
 def test_soil_is_clipped_with_composition(local_client):

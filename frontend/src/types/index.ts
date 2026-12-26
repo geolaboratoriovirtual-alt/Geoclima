@@ -53,7 +53,7 @@ export interface DashboardSummary {
   coverage: { status?: string; ratio?: number | null; message?: string; [key: string]: unknown }
   sources: { registered?: number; status?: string; [key: string]: unknown }
 }
-export type SourceStatus = 'connected' | 'authorization_required' | 'untested' | 'error'
+export type SourceStatus = 'connected' | 'partial' | 'authorization_required' | 'untested' | 'error'
 export interface DataSource {
   code: string
   name: string
@@ -84,6 +84,7 @@ export interface LocalTerritoryData {
   density: { value_per_km2: number; method: string } | null
   vegetation_available: boolean
   soil_available: boolean
+  quality_checks: Array<{ dataset: string; origin: string; date: string; resolution: string; spatial_compatibility: string; status: string }>
   warnings: string[]
 }
 

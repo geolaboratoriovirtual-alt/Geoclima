@@ -14,7 +14,7 @@ from backend.errors import (
     SourceNotConfigured,
 )
 
-SourceStatus = Literal["connected", "authorization_required", "untested", "error"]
+SourceStatus = Literal["connected", "partial", "authorization_required", "untested", "error"]
 
 
 def utcnow() -> datetime:

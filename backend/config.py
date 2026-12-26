@@ -51,6 +51,9 @@ class Settings(BaseSettings):
         "adaptive_capacity": 0.25,
     }
     connector_auth: dict[str, dict[str, str]] = {}
+    openmeteo_base_url: str = "https://api.open-meteo.com/v1/forecast"
+    openmeteo_archive_url: str = "https://archive-api.open-meteo.com/v1/archive"
+    nasa_power_base_url: str = "https://power.larc.nasa.gov/api/temporal/daily/point"
 
     inmet_url: str | None = None
     inmet_token: str | None = Field(default=None, repr=False)

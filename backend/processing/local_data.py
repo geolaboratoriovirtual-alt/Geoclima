@@ -110,12 +110,18 @@ def local_summary(root: Path, ibge_id: str) -> dict[str, Any]:
     elif population and area and population['state'] != area['state']:
         warnings.append('UF divergente entre a planilha e a malha; densidade não calculada.')
     return {
-        'ibge_id': ibge_id,
-        'population': {'value': population['value'], 'reference_date': '2026-07-01', 'source': 'Planilha local atribuída ao IBGE', 'file': POPULATION.name, 'note_marker': population['note_marker'], 'note': population['note']} if population else None,
+        'ibge_id': ibge_id,        'population': {'value': population['value'], 'reference_date': '2026-07-01', 'source': 'Planilha local atribuída ao IBGE', 'file': POPULATION.name, 'note_marker': population['note_marker'], 'note': population['note']} if population else None,
         'area': {'value_km2': area['area_km2'], 'reference_year': 2025, 'source': 'Malha Municipal Digital IBGE 2025', 'file': MUNICIPALITIES.name} if area and area['area_km2'] else None,
         'density': {'value_per_km2': density, 'method': 'População estimada de 2026 dividida pela área territorial da malha de 2025; não é a densidade do Censo 2022.'} if density is not None else None,
         'vegetation_available': _shape_ready(root / VEGETATION) and _shape_ready(root / MUNICIPALITIES),
         'soil_available': _soil_ready(root / SOILS) and _shape_ready(root / MUNICIPALITIES),
+        'quality_checks': [
+            {'dataset': 'Malha municipal', 'origin': 'IBGE 2025', 'date': '2025', 'resolution': 'Escala da fonte não registrada nesta cópia', 'spatial_compatibility': 'SIRGAS 2000 (EPSG:4674), conferido', 'status': 'disponível'},
+            {'dataset': 'Vegetação e uso', 'origin': 'Instituição não confirmada', 'date': 'Não disponível', 'resolution': 'Escala não disponível', 'spatial_compatibility': 'Coordenadas geográficas; datum não validado nesta cópia; recorte simplificado', 'status': 'disponível para visualização' if _shape_ready(root / VEGETATION) else 'não disponível'},
+            {'dataset': 'Solos SBCS', 'origin': 'Arquivo local atribuído ao SIGEO/IBGE', 'date': 'Não disponível', 'resolution': 'Escala não disponível', 'spatial_compatibility': 'SIRGAS 2000 inferido; .prj ausente', 'status': 'disponível para exploração' if _soil_ready(root / SOILS) else 'não disponível'},
+            {'dataset': 'Inundação', 'origin': 'KMZ fornecidos; origem e atualização não verificadas', 'date': 'Não disponível', 'resolution': 'Imagens WMS, sem resolução analítica confirmada', 'spatial_compatibility': 'Sem vetores validados para cálculo municipal', 'status': 'não disponível'},
+            {'dataset': 'Validação de campo', 'origin': 'Vistoria técnica e estudo de engenharia', 'date': 'Não disponível', 'resolution': 'Não se aplica', 'spatial_compatibility': 'Não avaliada', 'status': 'não realizada'},
+        ],
         'warnings': warnings,
     }
 

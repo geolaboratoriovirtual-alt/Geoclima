@@ -7,6 +7,7 @@ from backend.catalog import source_catalog
 from backend.config import Settings
 from backend.connectors.base import CollectionResult, ConfiguredHTTPConnector
 from backend.connectors.ibge import IBGEConnector
+from backend.connectors.meteorology import InmetConnector, NasaPowerConnector, OpenMeteoConnector
 from backend.database import Database
 from backend.errors import (
     BackendError,
@@ -33,7 +34,16 @@ class CollectionManager:
                 retries=settings.http_retries,
             )
         }
-        for source in ("inmet", "ana", "inpe", "mapbiomas", "cemaden", "sgb"):
+        common = {'timeout': settings.http_timeout_seconds, 'retries': settings.http_retries}
+        self.connectors.update({
+            'inmet': InmetConnector(definitions['inmet'], **common),
+            'open_meteo': OpenMeteoConnector(
+                definitions['open_meteo'], forecast_url=settings.openmeteo_base_url,
+                archive_url=settings.openmeteo_archive_url, **common,
+            ),
+            'nasa_power': NasaPowerConnector(definitions['nasa_power'], endpoint=settings.nasa_power_base_url, **common),
+        })
+        for source in ("ana", "inpe", "mapbiomas", "cemaden", "sgb"):
             self.connectors[source] = ConfiguredHTTPConnector(
                 definitions[source],
                 endpoint=settings.source_url(source),
@@ -47,7 +57,7 @@ class CollectionManager:
     def ibge(self) -> IBGEConnector:
         return self.connectors["ibge"]  # type: ignore[return-value]
 
-    async def run(self, source: str) -> CollectionResult:
+    async def run(self, source: str, request: dict[str, Any] | None = None) -> CollectionResult:
         normalized = source.strip().lower()
         connector = self.connectors.get(normalized)
         if connector is None:
@@ -59,9 +69,9 @@ class CollectionManager:
                 code="collection_already_running",
             )
         async with self._locks[normalized]:
-            return await self._run_locked(normalized)
+            return await self._run_locked(normalized, request)
 
-    async def _run_locked(self, source: str) -> CollectionResult:
+    async def _run_locked(self, source: str, request: dict[str, Any] | None = None) -> CollectionResult:
         connector = self.connectors[source]
         log_id: int | None = None
         source_id: int | None = None
@@ -72,7 +82,8 @@ class CollectionManager:
                 source_id = await repository.upsert_source(connector.definition)
                 log_id = await repository.start_collection(source_id, started)
         try:
-            result = await connector.collect()
+            result = await connector.collect(request) if source in {'inmet', 'open_meteo', 'nasa_power'} else await connector.collect()
+            connector.status = 'partial' if result.status == 'partial' else 'connected'
             if self.database.configured and log_id is not None and source_id is not None:
                 async with self.database.session() as session:
                     repository = Repository(session)
@@ -83,6 +94,11 @@ class CollectionManager:
                             collection_log_id=log_id,
                         )
                         result.message += " Hierarquia territorial persistida por UPSERT; geometrias são mantidas sob demanda no cache IBGE."
+                    elif source in {'inmet', 'open_meteo', 'nasa_power'}:
+                        result.records_persisted = await repository.persist_weather(
+                            result.payload, source_id=source_id, collection_log_id=log_id,
+                        )
+                        result.message += ' Registros persistidos no PostgreSQL.'
                     await repository.finish_collection(
                         log_id,
                         status=result.status,
@@ -92,6 +108,8 @@ class CollectionManager:
                         message=result.message,
                         details=result.details,
                     )
+            elif source in {'inmet', 'open_meteo', 'nasa_power'}:
+                result.message += ' Banco não configurado; nenhum registro foi persistido.'
             return result
         except Exception as exc:
             failure_status = (
@@ -127,10 +145,13 @@ class CollectionManager:
             row = database_rows.get(code)
             if row:
                 if row["collection_status"] in {"success", "partial"}:
-                    public["status"] = "connected"
+                    public["status"] = 'partial' if row['collection_status'] == 'partial' else 'connected'
                 elif row["collection_status"] == "error":
                     public["status"] = "error"
                     public["last_error"] = row["collection_message"]
+                public['records_received'] = row['records_received']
+                public['records_persisted'] = row['records_persisted']
+                public['collection_message'] = row['collection_message']
                 if row["finished_at"]:
                     public["last_collection"] = row["finished_at"].isoformat()
             sources.append(public)

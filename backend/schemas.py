@@ -21,9 +21,12 @@ class SourcePublic(BaseModel):
     configured: bool
     requires_authorization: bool
     authorization_procedure: str
-    status: Literal["connected", "authorization_required", "untested", "error"]
+    status: Literal["connected", "partial", "authorization_required", "untested", "error"]
     last_collection: str | None
     last_error: str | None
+    records_received: int | None = None
+    records_persisted: int | None = None
+    collection_message: str | None = None
 
 
 class CollectionRunResponse(BaseModel):

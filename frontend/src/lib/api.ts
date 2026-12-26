@@ -28,7 +28,8 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function runCollection(source: string, token: string): Promise<CollectionResult> {
-  return api<CollectionResult>(`/admin/collections/${source}/run`, {
+  const query = source === 'inmet' ? '?product=stations' : ''
+  return api<CollectionResult>(`/admin/collections/${source}/run${query}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -55,7 +56,7 @@ export async function downloadFile(path: string, filename: string): Promise<void
 }
 
 export const formatNumber = (value: number | null | undefined) =>
-  value == null ? '—' : new Intl.NumberFormat('pt-BR').format(value)
+  value == null ? 'Não disponível' : new Intl.NumberFormat('pt-BR').format(value)
 
 export const formatDate = (value: string | null | undefined) => {
   if (!value) return 'Não registrada'

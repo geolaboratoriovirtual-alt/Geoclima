@@ -6,6 +6,7 @@ from backend import __version__
 from backend.api.dependencies import get_collection_manager, get_database
 from backend.database import Database
 from backend.indicators.composite import normalized_weights
+from backend.processing.climate_projection import MODELS, PERIODS, SCENARIOS
 from backend.processing.sbn import SBN_CAVEAT
 from backend.repository import Repository
 from backend.schemas import DashboardSummary, SourcePublic
@@ -59,6 +60,7 @@ async def methodology(
     for code, connector in manager.connectors.items():
         if code != "ibge" and not connector.definition.configured:
             gaps.append(f"{code}: endpoint oficial não configurado; status {connector.status}, sem coleta simulada.")
+    gaps.append('Observações meteorológicas recentes e avaliação por especialistas não estão integradas; a validação científica do piloto de Belo Horizonte não foi concluída.')
     return {
         "version": __version__,
         "conceptual_model": {
@@ -95,5 +97,7 @@ async def methodology(
             "caveat": SBN_CAVEAT,
         },
         "priority_areas": {"rule": "Municípios com índice composto >= 0,6 na versão corrente do painel", "null_is_zero": False},
+        "climate_projections": {"source": "WorldClim 2.1 / CMIP6", "reference": "1970–2000", "models": list(MODELS), "periods": list(PERIODS), "scenarios": SCENARIOS, "methodology_version": "geoclima-clima-v2", "uncertainty": "Mínimo e máximo entre modelos com pesos iguais, sem atribuição de probabilidade.", "spatial_method": "Uma célula de 10 minutos em ponto interior municipal; não é média municipal.", "validation": "Conferência técnica de arquivos e cálculos; conciliação com observações e especialistas pendente."},
+        "information_categories": {"observations": "Imagens de satélite e, quando disponíveis, observações; não são alertas.", "projections": "Médias climáticas futuras; não recebem cores de alerta INMET.", "official_alerts": "Consulta ao portal INMET; o aplicativo não recebe avisos oficiais em tempo real.", "territorial_investigation": "Solo, vegetação e registros de setores orientam investigação; não substituem vistoria ou engenharia."},
         "gaps": gaps,
     }

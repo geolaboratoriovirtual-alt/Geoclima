@@ -88,9 +88,11 @@ def test_dashboard_sources_and_sbn_without_database_are_explicit(client):
     sources = client.get("/api/v1/sources")
     assert sources.status_code == 200
     by_code = {item["code"]: item for item in sources.json()}
-    assert len(by_code) == 7
+    assert len(by_code) == 9
     assert by_code["ibge"]["status"] == "untested"
     assert by_code["inmet"]["status"] == "untested"
+    assert by_code["open_meteo"]["status"] == "untested"
+    assert by_code["nasa_power"]["status"] == "untested"
     assert by_code["inpe"]["status"] == "authorization_required"
     assert "Programa Queimadas" in by_code["inpe"]["authorization_procedure"]
     opportunities = client.get("/api/v1/sbn/opportunities/3500101")

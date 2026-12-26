@@ -134,10 +134,11 @@ class Repository:
         result = await self.session.execute(
             text(
                 """SELECT ds.code, ds.name, ds.description, ds.base_url,
-                          l.status AS collection_status, l.finished_at, l.message AS collection_message
+                          l.status AS collection_status, l.finished_at, l.message AS collection_message,
+                          l.records_received, l.records_persisted
                    FROM data_source ds
                    LEFT JOIN LATERAL (
-                       SELECT status, finished_at, message FROM data_collection_log
+                       SELECT status, finished_at, message, records_received, records_persisted FROM data_collection_log
                        WHERE source_id = ds.id ORDER BY started_at DESC LIMIT 1
                    ) l ON TRUE ORDER BY ds.code"""
             )
@@ -285,6 +286,107 @@ class Repository:
             ],
         )
         return len(regions) + len(states) + len(municipalities)
+
+    async def persist_weather(
+        self,
+        payload: dict[str, Any],
+        *,
+        source_id: int,
+        collection_log_id: int,
+    ) -> int:
+        import json
+
+        stations = payload.get('stations', [])
+        if stations:
+            await self.session.execute(
+                text(
+                    """INSERT INTO meteorological_stations (
+                           code, name, municipality_ibge_id, station_type, operator, elevation_m,
+                           active, geom, source_id, collection_log_id, metadata
+                       ) VALUES (
+                           :code, :name, (SELECT ibge_id FROM municipality WHERE ibge_id = :municipality_ibge_id), :station_type, :operator, :elevation_m,
+                           :active, ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326),
+                           :source_id, :collection_log_id, CAST(:metadata AS jsonb)
+                       )
+                       ON CONFLICT (source_id, code) DO UPDATE SET
+                           name = EXCLUDED.name, station_type = EXCLUDED.station_type, operator = EXCLUDED.operator,
+                           municipality_ibge_id = EXCLUDED.municipality_ibge_id,
+                           elevation_m = EXCLUDED.elevation_m, active = EXCLUDED.active,
+                           geom = EXCLUDED.geom, collection_log_id = EXCLUDED.collection_log_id,
+                           metadata = EXCLUDED.metadata, updated_at = now()"""
+                ),
+                [
+                    {
+                        **station, 'source_id': source_id, 'collection_log_id': collection_log_id,
+                        'active': True if str(station.get('status', '')).lower() == 'operante' else None,
+                        'metadata': json.dumps({'external_code': station['external_code'], 'state': station.get('state'), 'source_status': station.get('status')}),
+                    }
+                    for station in stations
+                ],
+            )
+        observations = payload.get('observations', [])
+        if observations:
+            existing = await self.session.execute(
+                text('SELECT 1 FROM municipality WHERE ibge_id = :ibge_id'),
+                {'ibge_id': payload['ibge_id']},
+            )
+            if not existing.scalar_one_or_none():
+                from backend.errors import DataUnavailable
+                raise DataUnavailable('Município não cadastrado no banco; execute primeiro a coleta IBGE.')
+            common_metadata = {
+                key: payload.get(key) for key in (
+                    'data_kind', 'point_method', 'requested_point', 'returned_point',
+                    'spatial_support', 'documentation', 'attribution', 'parameter_metadata',
+                ) if payload.get(key) is not None
+            }
+            await self.session.execute(
+                text(
+                    """INSERT INTO weather_observation (
+                           municipality_ibge_id, source_id, collection_log_id, product, data_kind,
+                           station_code, valid_at, time_basis, variable, value, unit, model,
+                           spatial_support, quality_flag, metadata
+                       )
+                       SELECT :ibge_id, :source_id, :collection_log_id, :product, :data_kind,
+                           '', CAST(:valid_at AS date), :time_basis, :variable, :value, :unit,
+                           :model, :spatial_support, :quality_flag, CAST(:metadata AS jsonb)
+                       ON CONFLICT (source_id, municipality_ibge_id, station_code, product, variable, valid_at, model)
+                       DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit,
+                           quality_flag = EXCLUDED.quality_flag, metadata = EXCLUDED.metadata,
+                           time_basis = EXCLUDED.time_basis, spatial_support = EXCLUDED.spatial_support,
+                           collection_log_id = EXCLUDED.collection_log_id, collected_at = now()"""
+                ),
+                [
+                    {
+                        **item, 'ibge_id': payload['ibge_id'], 'source_id': source_id,
+                        'collection_log_id': collection_log_id, 'data_kind': payload['data_kind'],
+                        'model': payload.get('model') or '', 'spatial_support': payload.get('spatial_support') or '',
+                        'metadata': json.dumps(common_metadata, ensure_ascii=False),
+                    }
+                    for item in observations
+                ],
+            )
+        return len(stations) + len(observations)
+
+    async def municipality_weather(self, ibge_id: str, limit: int = 10000) -> list[dict[str, Any]]:
+        result = await self.session.execute(
+            text(
+                """SELECT ds.code AS source, ds.name AS source_name, w.product, w.data_kind,
+                          w.valid_at, w.time_basis, w.variable, w.value, w.unit, w.model,
+                          w.quality_flag, w.spatial_support, w.metadata, w.collected_at
+                   FROM weather_observation w
+                   JOIN data_source ds ON ds.id = w.source_id
+                   WHERE w.municipality_ibge_id = :ibge_id
+                     AND w.collection_log_id = (
+                         SELECT MAX(recent.collection_log_id) FROM weather_observation recent
+                         WHERE recent.municipality_ibge_id = w.municipality_ibge_id
+                           AND recent.source_id = w.source_id AND recent.product = w.product
+                     )
+                   ORDER BY w.valid_at DESC, ds.code, w.product, w.variable
+                   LIMIT :limit"""
+            ),
+            {'ibge_id': ibge_id, 'limit': limit},
+        )
+        return [dict(row) for row in result.mappings().all()]
 
     async def municipality_indicators(self, ibge_id: str) -> list[dict[str, Any]]:
         result = await self.session.execute(

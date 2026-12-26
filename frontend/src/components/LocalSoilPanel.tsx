@@ -24,11 +24,11 @@ const ORDER_COLORS: Record<string, string> = {
 
 export function LocalSoilPanel({ ibgeId, available }: { ibgeId: string; available: boolean }) {
   const soil = useAsync(() => (available ? api<LocalSoil>(`/local-data/municipalities/${ibgeId}/soil`) : Promise.resolve(null)), [ibgeId, available])
-  if (!available) return null
+  if (!available) return <DataNotice>Camada local de solos: não disponível. Isso não significa ausência de solo ou de risco.</DataNotice>
   if (soil.loading) return <LoadingBlock label="Consultando a camada local de solos…" />
   if (soil.error) return <ErrorBlock message={soil.error.message} onRetry={soil.refresh} />
   const data = soil.data?.metadata.municipality_ibge_id === ibgeId ? soil.data : null
-  if (!data || !data.metadata.composition.length) return null
+  if (!data || !data.metadata.composition.length) return <DataNotice>Camada local de solos: não disponível para este recorte. Isso não significa ausência de solo ou de risco.</DataNotice>
   const decimal = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(value)
   return <section className="rounded-[22px] border border-line bg-surface p-6">
     <div className="flex items-center gap-2"><Mountain className="h-5 w-5 text-forest-700" /><h2 className="font-display text-[26px] text-forest-950">Solos do município · SBCS</h2></div>
@@ -42,7 +42,7 @@ export function LocalSoilPanel({ ibgeId, available }: { ibgeId: string; availabl
       {data.metadata.composition.map((entry) => <div key={entry.order}>
         <div className="flex items-baseline justify-between gap-3 text-xs">
           <span className="font-semibold text-forest-900">{entry.order}</span>
-          <span className="text-muted">{entry.share_percent == null ? '—' : `${decimal(entry.share_percent)}% do solo mapeado`}</span>
+          <span className="text-muted">{entry.share_percent == null ? 'Não disponível' : `${decimal(entry.share_percent)}% do solo mapeado`}</span>
         </div>
         <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e4e9e0]">
           <div className="h-full rounded-full" style={{ width: `${Math.min(100, entry.share_percent ?? 0)}%`, backgroundColor: ORDER_COLORS[entry.order] ?? '#9b9b91' }} />

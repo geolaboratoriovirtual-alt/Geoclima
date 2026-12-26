@@ -58,7 +58,7 @@ export function MunicipalitySearch({ onSelect, placeholder = 'Buscar município 
         placeholder={placeholder}
         autoFocus={autoFocus}
         aria-label={label}
-        className="h-11 w-full rounded-full border border-line bg-surface pr-10 pl-11 text-sm text-ink shadow-[0_2px_8px_rgba(16,46,39,.03)] transition placeholder:text-muted/80 focus:border-forest-700 focus:outline-none"
+        className="h-11 w-full rounded-full border border-line bg-surface pr-10 pl-11 text-base text-ink shadow-[0_2px_8px_rgba(16,46,39,.03)] transition placeholder:text-muted/80 focus:border-forest-700 focus:outline-none"
       />
       {loading && <LoaderCircle className="absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 animate-spin text-forest-700" />}
       {!loading && query && <button onClick={() => setQuery('')} aria-label="Limpar busca" className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-moss-100"><X className="h-4 w-4" /></button>}
@@ -69,10 +69,10 @@ export function MunicipalitySearch({ onSelect, placeholder = 'Buscar município 
           {results.map((item) => (
             <button key={item.ibge_id} onClick={() => choose(item)} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-moss-100">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-moss-100 text-forest-800"><MapPin className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name} <span className="text-muted">/ {item.state}</span></span><span className="text-[11px] text-muted">IBGE {item.ibge_id} · {item.region?.name}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name} <span className="text-muted">/ {item.state}</span></span><span className="text-xs text-forest-800">IBGE {item.ibge_id} · {item.region?.name}</span></span>
             </button>
           ))}
-          <div className="border-t border-line px-3 pt-2 pb-1 text-[10px] tracking-wide text-muted uppercase">Catálogo territorial oficial · IBGE</div>
+          <div className="border-t border-line px-3 pt-2 pb-1 text-xs tracking-wide text-forest-800 uppercase">Catálogo territorial oficial · IBGE</div>
         </div>
       )}
     </div>

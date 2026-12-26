@@ -2,12 +2,14 @@ import type { SourceStatus } from '@/types'
 
 const labels: Record<SourceStatus, string> = {
   connected: 'Conectado',
+  partial: 'Resposta parcial',
   authorization_required: 'Requer autorização',
-  untested: 'Não configurado',
+  untested: 'Não testado',
   error: 'Falha na fonte',
 }
 const styles: Record<SourceStatus, string> = {
   connected: 'bg-moss-100 text-forest-800',
+  partial: 'bg-attention/10 text-[#8e591f]',
   authorization_required: 'bg-attention/10 text-[#8e591f]',
   untested: 'bg-[#edf0eb] text-muted',
   error: 'bg-alert/10 text-alert',

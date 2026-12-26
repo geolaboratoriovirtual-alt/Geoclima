@@ -16,7 +16,7 @@ Primeira versão funcional de uma plataforma científica para consulta territori
 - FastAPI com paginação, compressão, cache HTTP e fallback explícito quando o PostGIS não está configurado.
 - Migração PostgreSQL/PostGIS com índices espaciais, histórico de indicadores, fontes, coletas, eventos, estações, SbN e versões metodológicas.
 - Conector IBGE real para localidades e malhas GeoJSON, com cache condicional, hash, retries e controle de duplicidade.
-- Estrutura de conectores INMET, ANA, INPE, MapBiomas, CEMADEN e SGB, com autorização e testes pendentes explicitados.
+- Coletores iniciais INMET, Open-Meteo e NASA POWER, com produtos, testes e limitações em [Integrações meteorológicas](docs/INTEGRACOES_METEOROLOGICAS.md). ANA, INPE, MapBiomas, CEMADEN e SGB mantêm estruturas com integração específica pendente.
 - Normalização min-max, índice composto de quatro dimensões e análise determinística de sensibilidade.
 - Motor de triagem SbN explicável e motor Moran Global/LISA com `libpysal`/`esda`, semente, permutações e Benjamini-Hochberg.
 - API de Moran/LISA que só calcula uma combinação exata de UF, indicador, ano e versão metodológica persistida; parâmetros e resultados são gravados no banco.
@@ -26,7 +26,7 @@ Primeira versão funcional de uma plataforma científica para consulta territori
 ## Limites desta versão
 
 - Busca experimental de cidades candidatas a análogos climáticos com variáveis sazonais, sem validação independente nem limiar de qualidade; múltiplos modelos e cenários ainda não estão integrados. O piloto climático não estima extremos ou risco.
-- IBGE foi testado contra a API oficial. Os demais conectores ainda não executam integrações de produção sem configuração e validação específica da fonte.
+- A previsão/estações INMET e os produtos de Open-Meteo e NASA POWER foram implementados em caráter inicial; somente Open-Meteo e NASA POWER responderam à coleta direta neste ambiente. As demais fontes continuam pendentes de validação e integração específica.
 - A API de Agregados do IBGE estava indisponível durante a verificação de população; nenhuma população foi preenchida manualmente.
 - Sem PostGIS e sem dados persistidos, indicadores, eventos, vulnerabilidade, SbN, Moran/LISA e PDF retornam vazio, 404, 409 ou 503 explicativo.
 - O mapa usa GeoJSON oficial simplificado sob demanda. Tiles vetoriais/PMTiles são uma otimização posterior, não uma funcionalidade declarada como pronta.

@@ -43,6 +43,12 @@ def climate_client(tmp_path, monkeypatch):
     raster(climate_root / climate.BASE_PRECIPITATION, 1, {1: 1200})
     raster(climate_root / climate.FUTURE, 19, {1: 22, 12: 1300})
     raster(climate_root / climate.FUTURE_2070, 19, {1: 24, 12: 1400})
+    for model_index, model in enumerate(climate.MODELS):
+        for scenario in climate.SCENARIOS:
+            for period in climate.PERIODS:
+                filename = f'wc2.1_10m_bioc_{model}_{scenario}_{period}.tif'
+                if not (climate_root / filename).exists():
+                    raster(climate_root / filename, 19, {1: 22 + model_index + (scenario == 'ssp126') + (period == '2021-2040'), 12: 1300 + model_index * 100 + (scenario == 'ssp126') * 1000 + (period == '2021-2040') * 10})
     hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in climate_root.iterdir()}
     monkeypatch.setattr(climate, 'EXPECTED_HASHES', hashes)
     app = create_app(Settings(_env_file=None, database_url=None, local_data_dir=root, climate_data_dir=climate_root))
@@ -60,6 +66,11 @@ def test_projection_uses_identified_bands_and_periods(climate_client):
     assert body['source']['model'] == 'ACCESS-CM2'
     assert body['source']['historical_period'] == '1970–2000'
     assert body['source']['scenario'] == 'SSP2-4.5'
+    assert [member['model'] for member in body['members']] == list(climate.MODELS)
+    assert body['uncertainty']['temperature_change_c'] == {'minimum': 2, 'maximum': 4, 'agreement': 'increase'}
+    assert body['uncertainty']['precipitation_change_mm_year']['minimum'] == 100
+    assert len(body['source']['files']) == 5
+    assert all(len(item['sha256']) == 64 for item in body['source']['files'])
 
 
 def test_selecting_future_period_uses_its_own_raster(climate_client):
@@ -70,6 +81,13 @@ def test_selecting_future_period_uses_its_own_raster(climate_client):
     assert response.json()['temperature']['projected_c'] == 24
     assert response.json()['precipitation']['projected_mm_year'] == 1400
     assert client.get('/api/v1/climate/municipalities/3550308/projection?period=2076').status_code == 422
+    assert client.get('/api/v1/climate/municipalities/3550308/projection?scenario=ssp585').status_code == 422
+    alternative = client.get('/api/v1/climate/municipalities/3550308/projection?period=2021-2040&scenario=ssp126')
+    assert alternative.status_code == 200
+    assert alternative.json()['source']['scenario'] == 'SSP1-2.6'
+    assert alternative.json()['temperature']['projected_c'] == 24
+    assert alternative.json()['precipitation']['projected_mm_year'] == 2310
+    assert alternative.json()['uncertainty']['temperature_change_c'] == {'minimum': 4, 'maximum': 6, 'agreement': 'increase'}
     (climate_root / climate.FUTURE_2070).unlink()
     assert client.get('/api/v1/climate/municipalities/3550308/projection?period=2061-2080').status_code == 409
     assert client.get('/api/v1/climate/municipalities/3550308/projection?period=2041-2060').status_code == 200

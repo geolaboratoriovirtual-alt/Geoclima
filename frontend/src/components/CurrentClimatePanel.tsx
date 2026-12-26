@@ -17,7 +17,7 @@ export function CurrentClimatePanel({ ibgeId }: { ibgeId: string }) {
   const params = location ? new URLSearchParams({ service: 'WMS', request: 'GetMap', version: '1.1.1', srs: 'EPSG:4326', format: 'image/png', transparent: 'true', styles: '', width: '512', height: '320', layers: 'IMERG_Precipitation_Rate', time: day, bbox: [location.longitude - 1.6, location.latitude - 1, location.longitude + 1.6, location.latitude + 1].join(',') }) : null
   const imageUrl = params ? `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?${params}` : ''
   return <section className="rounded-[22px] border border-[#c5dedb] bg-surface p-6">
-    <div className="flex items-center gap-2"><CloudRain className="h-5 w-5 text-water" /><h2 className="font-display text-[26px] text-forest-950">Chuva por satélite</h2></div>
+    <div className="flex items-center gap-2"><CloudRain className="h-5 w-5 text-water" /><h2 className="font-display text-[26px] text-forest-950">Observação e monitoramento · chuva por satélite</h2></div>
     <p className="mt-3 text-sm leading-6 text-forest-900">Explore uma imagem diária regional de estimativa de precipitação da NASA. Ela complementa, mas não substitui, medições de estações meteorológicas.</p>
     <button type="button" onClick={() => setEnabled(!enabled)} aria-expanded={enabled} className="mt-4 min-h-11 rounded-full bg-forest-900 px-5 text-sm font-semibold text-white hover:bg-forest-800">{enabled ? 'Ocultar imagem' : 'Consultar imagem NASA'}</button>
     {enabled && <div className="mt-5 space-y-4">
@@ -30,7 +30,7 @@ export function CurrentClimatePanel({ ibgeId }: { ibgeId: string }) {
         {imageError && <p role="alert" className="text-sm text-alert">Não foi possível carregar a imagem da NASA. Tente outra data ou consulte a fonte diretamente.</p>}
         <p className="text-xs leading-5 text-muted">O ponto marca o interior do município, não necessariamente sua sede; a imagem mostra a região ao redor, sem limites municipais. Uma imagem vazia pode indicar ausência de dados; não conclua que não choveu.</p>
       </>}
-      <DataNotice tone="warning">Imagem diária IMERG/GIBS: taxa estimada de precipitação, em mm/h, com resolução aproximada de 0,1°. A disponibilidade e o atraso variam; a data é apenas a solicitada e não foi verificada pixel a pixel. Não representa previsão, estação local, acumulado diário ou alerta oficial.</DataNotice>
+      <DataNotice tone="warning">Imagem diária IMERG/GIBS: taxa estimada de precipitação, em mm/h, com resolução aproximada de 0,1°. Atualização da cena: não verificada pelo aplicativo. A disponibilidade e o atraso variam; a data é apenas a solicitada e não foi verificada pixel a pixel. Não representa previsão, estação local, acumulado diário ou alerta oficial.</DataNotice>
       <div className="flex flex-wrap gap-x-5 gap-y-2"><a href="https://worldview.earthdata.nasa.gov/?l=Coastlines_15m,IMERG_Precipitation_Rate" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-water underline underline-offset-4">Abrir NASA Worldview e legenda <ExternalLink className="h-4 w-4" /></a><a href="https://avisos.inmet.gov.br/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-water underline underline-offset-4">Alertas oficiais INMET <ExternalLink className="h-4 w-4" /></a></div>
     </div>}
   </section>

@@ -19,7 +19,7 @@ export function RiskZonesPanel({ ibgeId }: { ibgeId: string }) {
   const risk = useAsync(() => api<RiskData>(`/local-data/municipalities/${ibgeId}/risk`), [ibgeId])
   const data = risk.data?.ibge_id === ibgeId ? risk.data : null
   return <section className="rounded-[22px] border border-[#e7d2b5] bg-surface p-6">
-    <div className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-[#a85b21]" /><h2 className="font-display text-[26px] text-forest-950">Setores de risco registrados</h2></div>
+    <div className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-[#a85b21]" /><h2 className="font-display text-[26px] text-forest-950">Registros territoriais · setores de risco</h2></div>
     {risk.loading ? <div className="mt-4"><LoadingBlock label="Consultando setores da base local…" /></div> : risk.error ? <div className="mt-4"><DataNotice tone="warning">A base de setores não está disponível neste servidor. Isso não significa ausência de risco.</DataNotice></div> : data && <div className="mt-4 space-y-4">
       {data.record ? <>
         <div className="rounded-xl bg-[#fff1df] p-4"><p className="text-sm font-semibold text-[#81501f]">Registros no arquivo local</p><p className="mt-1 font-display text-3xl text-forest-950">{new Intl.NumberFormat('pt-BR').format(data.record.sector_count)} setores</p><p className="mt-2 text-sm leading-6 text-forest-800">Datas dos setores: {dateLabel(data.record.earliest_date)} a {dateLabel(data.record.latest_date)}{data.record.missing_dates ? ` · ${data.record.missing_dates} sem data válida` : ''}.</p></div>
