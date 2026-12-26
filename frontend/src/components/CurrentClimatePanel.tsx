@@ -22,7 +22,7 @@ export function CurrentClimatePanel({ ibgeId }: { ibgeId: string }) {
     <button type="button" onClick={() => setEnabled(!enabled)} aria-expanded={enabled} className="mt-4 min-h-11 rounded-full bg-forest-900 px-5 text-sm font-semibold text-white hover:bg-forest-800">{enabled ? 'Ocultar imagem' : 'Consultar imagem NASA'}</button>
     {enabled && <div className="mt-5 space-y-4">
       <label className="block text-sm font-bold text-forest-900">Data solicitada <input type="date" min="2000-06-01" max={utcDay(0)} value={day} onChange={(event) => { setDay(event.target.value); setImageError(false) }} className="mt-2 block min-h-11 max-w-full rounded-lg border border-line bg-white px-3 text-sm" /></label>
-      {point.loading ? <p role="status" className="text-sm text-muted">Localizando o município…</p> : point.error ? <DataNotice tone="warning">Não foi possível localizar o município na malha local.</DataNotice> : location && day && <>
+      {point.loading ? <p role="status" className="text-sm text-muted">Localizando o município…</p> : point.error ? <DataNotice tone="warning">Não foi possível localizar um ponto válido para o município.</DataNotice> : location && day && <>
         <div className="relative overflow-hidden rounded-xl border border-line bg-[#e8efec]" style={{ aspectRatio: '512 / 320' }}>
           {!imageError && <img key={imageUrl} src={imageUrl} alt={`Imagem regional de precipitação IMERG solicitada para ${day}`} className="h-full w-full object-fill" onError={() => setImageError(true)} />}
           <span aria-hidden="true" className="absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-forest-950 shadow" />

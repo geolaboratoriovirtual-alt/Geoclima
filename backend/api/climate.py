@@ -32,7 +32,7 @@ def municipality_location(
     ibge_id: Annotated[str, Path(pattern=r'^[0-9]{7}$')],
 ) -> dict:
     longitude, latitude = _municipal_point(FilePath(settings.local_data_dir), ibge_id)
-    return {'ibge_id': ibge_id, 'longitude': longitude, 'latitude': latitude, 'method': 'Ponto interior da malha municipal local; não representa necessariamente a sede.'}
+    return {'ibge_id': ibge_id, 'longitude': longitude, 'latitude': latitude, 'method': 'Ponto interior derivado da malha municipal IBGE 2025; não representa necessariamente a sede ou a média municipal.'}
 
 
 @router.get('/municipalities/{ibge_id}/analogs')

@@ -92,6 +92,13 @@ def local_summary(root: Path, ibge_id: str) -> dict[str, Any]:
     population = None
     area = None
     warnings = []
+    municipality_shape = root / MUNICIPALITIES
+    municipality_shape_valid = False
+    if _shape_ready(municipality_shape):
+        try:
+            municipality_shape_valid = _crs(municipality_shape).to_epsg() == 4674
+        except DataUnavailable:
+            pass
     if population_path.is_file():
         try:
             population = _population_catalog(_signature(population_path)).get(ibge_id)
@@ -116,7 +123,7 @@ def local_summary(root: Path, ibge_id: str) -> dict[str, Any]:
         'vegetation_available': _shape_ready(root / VEGETATION) and _shape_ready(root / MUNICIPALITIES),
         'soil_available': _soil_ready(root / SOILS) and _shape_ready(root / MUNICIPALITIES),
         'quality_checks': [
-            {'dataset': 'Malha municipal', 'origin': 'IBGE 2025', 'date': '2025', 'resolution': 'Escala da fonte não registrada nesta cópia', 'spatial_compatibility': 'SIRGAS 2000 (EPSG:4674), conferido', 'status': 'disponível'},
+            {'dataset': 'Malha municipal', 'origin': 'IBGE 2025', 'date': '2025', 'resolution': 'Escala da fonte não registrada nesta cópia', 'spatial_compatibility': 'SIRGAS 2000 (EPSG:4674), conferido' if municipality_shape_valid else 'Malha completa ausente ou referência espacial inválida', 'status': 'disponível' if municipality_shape_valid else 'não disponível'},
             {'dataset': 'Vegetação e uso', 'origin': 'Instituição não confirmada', 'date': 'Não disponível', 'resolution': 'Escala não disponível', 'spatial_compatibility': 'Coordenadas geográficas; datum não validado nesta cópia; recorte simplificado', 'status': 'disponível para visualização' if _shape_ready(root / VEGETATION) else 'não disponível'},
             {'dataset': 'Solos SBCS', 'origin': 'Arquivo local atribuído ao SIGEO/IBGE', 'date': 'Não disponível', 'resolution': 'Escala não disponível', 'spatial_compatibility': 'SIRGAS 2000 inferido; .prj ausente', 'status': 'disponível para exploração' if _soil_ready(root / SOILS) else 'não disponível'},
             {'dataset': 'Inundação', 'origin': 'KMZ fornecidos; origem e atualização não verificadas', 'date': 'Não disponível', 'resolution': 'Imagens WMS, sem resolução analítica confirmada', 'spatial_compatibility': 'Sem vetores validados para cálculo municipal', 'status': 'não disponível'},

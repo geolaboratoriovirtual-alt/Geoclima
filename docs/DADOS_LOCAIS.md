@@ -11,6 +11,12 @@ A leitura local é opcional e independente dos indicadores persistidos no PostGI
 
 A densidade apresentada é a população estimada de 2026 dividida pela área da malha de 2025. É uma medida derivada de fontes com anos diferentes; **não** é a densidade do Censo 2022. Ausências e divergências de UF não são convertidas em zero.
 
+## Catálogo leve de pontos para o piloto
+
+A aplicação inclui um catálogo de pontos interiores calculados a partir da Malha Municipal Digital IBGE 2025, disponível sob licença compatível com CC BY 4.0. A fonte e suas condições constam na [publicação técnica do IBGE](https://biblioteca.ibge.gov.br/visualizacao/livros/liv102268.pdf). Os pontos foram calculados sobre as geometrias originais em SIRGAS 2000 e transformados para WGS84; não são sedes nem médias territoriais. O catálogo inclui 5.571 territórios de nível municipal, incluindo Distrito Federal e Fernando de Noronha; exclui duas áreas operacionais de lagoas. As assinaturas SHA-256 dos quatro arquivos originais acompanham o catálogo.
+
+Quando a malha local completa estiver presente e válida, ela continua tendo prioridade. Caso esteja ausente, o catálogo fornece pontos para a imagem NASA e coletas meteorológicas protegidas. Ele não inclui polígonos, população, solos, vegetação ou rasters, não habilita suas análises e não substitui o banco de dados. Uma malha presente com referência espacial inválida continua sendo recusada. Para regenerar o catálogo após instalar a malha completa, execute `python -m backend.processing.prepare_municipal_points`; confira novamente a versão e as condições da fonte antes de publicá-lo.
+
 ## Recorte visual de vegetação
 
 Na ficha municipal, o botão do mapa carrega a camada sob demanda. O backend verifica as projeções SIRGAS 2000 (EPSG:4674), intersecta os polígonos com a malha municipal e transforma o resultado para WGS84. Simplifica a geometria em 0,0002 grau exclusivamente para visualização, com limite de 350 feições e aproximadamente 1 MB de geometria serializada. A interface informa quando feições inválidas foram ignoradas ou o resultado foi limitado. O desenho não deve ser usado para estimar área, cobertura, ausência de vegetação ou prioridade de intervenção.

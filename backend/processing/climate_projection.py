@@ -1,4 +1,5 @@
 import hashlib
+import json
 import logging
 import math
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ from backend.errors import DataUnavailable
 from backend.processing.local_data import MUNICIPALITIES, _crs, _shape_ready
 
 logger = logging.getLogger(__name__)
+POINT_CATALOG = Path(__file__).resolve().parent.parent / 'data' / 'municipal_points_2025.json'
 BASE_TEMPERATURE = 'wc2.1_10m_bio_1.tif'
 BASE_PRECIPITATION = 'wc2.1_10m_bio_12.tif'
 FUTURE = 'wc2.1_10m_bioc_ACCESS-CM2_ssp245_2041-2060.tif'
@@ -60,10 +62,29 @@ def _sha256(path: str, size: int, mtime_ns: int) -> str:
     return digest.hexdigest()
 
 
+@lru_cache(maxsize=1)
+def _point_catalog() -> dict:
+    try:
+        with POINT_CATALOG.open(encoding='utf-8') as file:
+            catalog = json.load(file)
+        if not isinstance(catalog, dict) or not isinstance(catalog.get('points'), dict):
+            raise ValueError('Catálogo de pontos inválido.')
+        return catalog['points']
+    except (OSError, ValueError, TypeError) as exc:
+        raise DataUnavailable('Malha municipal e catálogo de pontos IBGE indisponíveis.') from exc
+
+
 def _municipal_point(root: Path, ibge_id: str) -> tuple[float, float]:
     path = root / MUNICIPALITIES
-    if not _shape_ready(path) or _crs(path).to_epsg() != 4674:
-        raise DataUnavailable('Malha municipal local ausente ou sem referência SIRGAS 2000 válida.')
+    if not _shape_ready(path):
+        point = _point_catalog().get(ibge_id)
+        if (not isinstance(point, list) or len(point) != 2
+            or any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) for value in point)
+            or not -180 <= point[0] <= 180 or not -90 <= point[1] <= 90):
+            raise DataUnavailable('Ponto municipal indisponível no catálogo derivado da malha IBGE 2025.')
+        return float(point[0]), float(point[1])
+    if _crs(path).to_epsg() != 4674:
+        raise DataUnavailable('Malha municipal local sem referência SIRGAS 2000 válida.')
     try:
         with shapefile.Reader(str(path), encoding='utf-8', encodingErrors='strict') as reader:
             index = next((index for index, record in enumerate(reader.iterRecords()) if str(record['CD_MUN']).strip() == ibge_id), None)
@@ -126,6 +147,8 @@ def _spread(members: list[dict], key: str) -> dict:
 
 
 def _file_metadata(path: Path, url: str, modified: datetime) -> dict:
+    if not path.is_file():
+        raise DataUnavailable(f'Arquivo climático WorldClim não instalado: {path.name}. A comparação entre modelos não foi calculada.')
     stat = path.stat()
     return {'file': path.name, 'sha256': EXPECTED_HASHES[path.name], 'source_url': url, 'source_modified_at': modified.date().isoformat(), 'retrieved_at': datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat()}
 
