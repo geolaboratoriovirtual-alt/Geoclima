@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, BookOpen, CalendarDays, Check, CloudRain, Database, FileDown, GitCompareArrows, Leaf, MapPin } from 'lucide-react'
+import { ArrowLeft, BookOpen, CalendarDays, Check, Database, FileDown, GitCompareArrows, Leaf, MapPin } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AdaptationGuide } from '@/components/AdaptationGuide'
 import { BrazilMap } from '@/components/BrazilMap'
 import { ClimateProjectionPanel } from '@/components/ClimateProjectionPanel'
 import { NasaProjectionPanel } from '@/components/NasaProjectionPanel'
 import { ClimateAnalogPanel } from '@/components/ClimateAnalogPanel'
+import { DisasterAtlasPanel } from '@/components/DisasterAtlasPanel'
 import { CurrentClimatePanel } from '@/components/CurrentClimatePanel'
 import { EnsoPilotPanel } from '@/components/EnsoPilotPanel'
 import { DataNotice, EmptyState, ErrorBlock, LoadingBlock } from '@/components/Feedback'
@@ -69,7 +70,7 @@ export default function MunicipalityPage() {
 
       {tab === 'indicadores' && <section className="mt-5 rounded-[22px] border border-line bg-surface p-6"><div className="flex items-center gap-2"><Database className="h-5 w-5 text-forest-700" /><h2 className="font-display text-[27px] text-forest-950">Indicadores municipais</h2></div>{municipality.indicators.length === 0 ? <div className="mt-5"><EmptyState title="Nenhum indicador integrado" description="Temperatura, precipitação, população, cobertura vegetal, uso do solo e demais indicadores permanecem indisponíveis até a coleta e validação das fontes." /></div> : <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[680px] text-left text-xs"><thead className="bg-[#edf1e9] text-[10px] text-muted uppercase"><tr><th className="p-3">Indicador</th><th className="p-3">Valor</th><th className="p-3">Ano</th><th className="p-3">Fonte</th></tr></thead><tbody className="divide-y divide-line">{municipality.indicators.map((indicator, index) => <tr key={index}><td className="p-3 font-medium">{String(indicator.name ?? indicator.code ?? 'Indicador')}</td><td className="p-3">{indicator.value == null ? 'Não disponível' : `${indicator.value} ${indicator.unit ?? ''}`}</td><td className="p-3">{indicator.reference_year ?? 'Não disponível'}</td><td className="p-3">{indicator.source_name ?? indicator.source_code ?? 'Não disponível'}</td></tr>)}</tbody></table></div>}</section>}
 
-      {tab === 'eventos' && <section className="mt-5 rounded-[22px] border border-line bg-surface p-6"><div className="flex items-center gap-2"><CloudRain className="h-5 w-5 text-water" /><h2 className="font-display text-[27px] text-forest-950">Histórico de eventos extremos</h2></div><div className="mt-5"><EmptyState icon={<CloudRain className="h-5 w-5" />} title="Eventos ainda não integrados" description="Não há registros municipais validados de inundações, movimentos de massa, secas, ondas de calor ou queimadas. Isso não representa ausência de eventos." /></div></section>}
+      {tab === 'eventos' && <div className="mt-5"><DisasterAtlasPanel key={ibgeId} ibgeId={ibgeId} municipalityName={municipality.name} /></div>}
 
       {tab === 'fontes' && <section className="mt-5 rounded-[22px] border border-line bg-surface p-6"><h2 className="font-display text-[27px] text-forest-950">Fontes e rastreabilidade</h2><p className="mt-2 text-xs text-muted">Origem dos dados apresentados nesta ficha.</p><div className="mt-5 space-y-3">{municipality.sources.map((source) => <article key={source.code} className="flex flex-col justify-between gap-3 rounded-xl border border-line p-4 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold text-forest-950">{source.name}</p><p className="mt-1 text-[10px] tracking-wide text-muted uppercase">{source.code}</p></div>{source.url && <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center text-xs font-semibold text-water underline underline-offset-4">Acessar fonte oficial</a>}</article>)}</div><div className="mt-5"><DataNotice>Cada indicador armazena fonte, data de coleta, período de referência e versão metodológica quando persistido no banco geográfico.</DataNotice></div></section>}
     </div>

@@ -1,7 +1,7 @@
 from pathlib import Path as FilePath
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from backend.api.dependencies import get_app_settings, get_database
 from backend.database import Database
@@ -12,6 +12,7 @@ from backend.processing.climate_analog import climate_analog
 from backend.processing.climate_projection import _municipal_point, climate_projection
 from backend.processing.enso_pilot import pilot_result
 from backend.processing.enso_national import national_result
+from backend.processing.disaster_atlas import municipality_records as disaster_municipality_records, summary as disaster_summary
 from backend.processing.nasa_projection import nasa_projection, nasa_projection_coverage
 
 router = APIRouter(prefix='/climate', tags=['climate'])
@@ -69,6 +70,25 @@ def municipality_cemaden_pilot(
 ) -> dict:
     root = FilePath(settings.processed_data_dir)
     return cemaden_pilot_result(root / 'cemaden_pilot', root / 'enso_pilot', ibge_id)
+
+
+@router.get('/disasters/summary')
+def disasters_summary() -> dict:
+    return disaster_summary()
+
+
+@router.get('/municipalities/{ibge_id}/disasters')
+def municipality_disasters(
+    ibge_id: Annotated[str, Path(pattern=r'^[0-9]{7}$')],
+    start_year: Annotated[int, Query(ge=1991, le=2025)] = 1991,
+    end_year: Annotated[int, Query(ge=1991, le=2025)] = 2025,
+    disaster_type: Annotated[str | None, Query(max_length=120)] = None,
+    page: Annotated[int, Query(ge=1, le=100000)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> dict:
+    if start_year > end_year:
+        raise HTTPException(status_code=422, detail='O ano inicial deve ser anterior ou igual ao ano final.')
+    return disaster_municipality_records(ibge_id, start_year, end_year, disaster_type, page, page_size)
 
 
 @router.get('/nasa-projection/coverage')
