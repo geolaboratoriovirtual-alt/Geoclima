@@ -44,6 +44,16 @@ export interface MunicipalityDetail extends Municipality {
     message: string
   }
 }
+export interface NasaProjectionCoverage {
+  available: number
+  unavailable: number | null
+  total: number | null
+  scope: 'national' | 'pilot'
+  source: string
+  scenario: string
+  future_period: string
+  generated_at: string
+}
 export interface DashboardSummary {
   municipalities_with_data: number | null
   total_municipalities: number | null

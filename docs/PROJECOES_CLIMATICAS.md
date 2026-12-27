@@ -16,11 +16,13 @@ Para reproduzir o piloto, com Python e as dependências do backend instaladas:
 python -m backend.processing.prepare_nasa_projection_pilot --workers 4
 ```
 
-Os recortes são guardados em cache temporário local; o comando só publica um catálogo quando todos os arquivos forem conferidos. O endpoint é `GET /api/v1/climate/municipalities/{codigo_ibge}/nasa-projection`; um município fora do piloto retorna indisponível, não valores de uma cidade vizinha.
+Os recortes são guardados em cache temporário local; o comando só publica um catálogo quando todos os arquivos forem conferidos. O endpoint é `GET /api/v1/climate/municipalities/{codigo_ibge}/nasa-projection`; um município sem projeção válida retorna indisponível, não valores de uma cidade vizinha.
 
 ## Expansão nacional NASA
 
 A coleta nacional foi concluída. Dos 5.571 territórios do catálogo IBGE 2025, 5.560 têm resultados que passaram pelos filtros técnicos e 11 estão indisponíveis. A expansão usa os mesmos três modelos, períodos e cenário do piloto e mantém a célula mais próxima do ponto municipal, não a média de sua área. Pontos que não passam pelos filtros em qualquer mês ou modelo são listados como indisponíveis; não são preenchidos com zero nem por municípios vizinhos.
+
+A cobertura exibida no painel é calculada diretamente do catálogo disponível por `GET /api/v1/climate/nasa-projection/coverage`, independentemente do banco de indicadores. Um território só conta como disponível quando possui os três modelos e valores numéricos completos; registros inválidos e os territórios listados como indisponíveis são contabilizados separadamente. O total é informado apenas no catálogo nacional; no piloto, a cobertura nacional permanece desconhecida. O número se refere somente a projeções NASA, não a observações, eventos ou índices de vulnerabilidade.
 
 Os 11 territórios apresentam, em pelo menos um dia simulado, precipitação acima do limite conservador de 864 mm/dia usado neste processamento. Uma verificação independente de três casos confirmou esses valores nos recortes originais; eles não devem ser tratados automaticamente como observações nem descartados como erro da fonte. Sua interpretação e o limite adotado requerem revisão especializada antes de ampliar a cobertura. Códigos IBGE: 1718501, 1720937, 2205607, 2909406, 3111150, 3152131, 3170479, 5200803, 5207907, 5209903 e 5220686.
 

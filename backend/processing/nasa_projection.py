@@ -24,7 +24,55 @@ def _catalog() -> dict:
             raise ValueError('Catálogo NASA inválido ou incompleto.')
         return data
     except (OSError, ValueError, TypeError) as exc:
-        raise DataUnavailable('O catálogo do piloto de projeções NASA não está disponível ou está incompleto.') from exc
+        raise DataUnavailable('O catálogo de projeções NASA não está disponível ou está incompleto.') from exc
+
+
+MEMBER_KEYS = ('historical_temperature_c', 'projected_temperature_c', 'historical_precipitation_mm_year', 'projected_precipitation_mm_year', 'cell_longitude', 'cell_latitude')
+
+
+def _finite_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _valid_municipality(municipality: object) -> bool:
+    if not isinstance(municipality, dict):
+        return False
+    members = municipality.get('members')
+    if not isinstance(members, list) or len(members) != 3 or not all(isinstance(member, dict) for member in members):
+        return False
+    if not all(isinstance(member.get('model'), str) for member in members) or {member['model'] for member in members} != EXPECTED_MODELS:
+        return False
+    return all(_finite_number(municipality.get(key)) for key in ('point_longitude', 'point_latitude')) and all(
+        _finite_number(member.get(key)) for member in members for key in MEMBER_KEYS
+    )
+
+
+def nasa_projection_coverage() -> dict:
+    data = _catalog()
+    municipalities = data['municipalities']
+    if not all(isinstance(data.get(key), str) and data[key] for key in ('source', 'scenario', 'future_period', 'generated_at')):
+        raise DataUnavailable('Os metadados de cobertura do catálogo NASA estão incompletos.')
+    available = sum(_valid_municipality(municipality) for municipality in municipalities.values())
+    unavailable = None
+    total = None
+    if data['methodology_version'] == 'nasa-nex-national-1':
+        missing = data.get('unavailable')
+        if (not isinstance(missing, list) or not all(isinstance(code, str) and len(code) == 7 and code.isascii() and code.isdigit() for code in missing)
+            or len(missing) != len(set(missing)) or set(missing).intersection(municipalities)
+            or not all(isinstance(code, str) and len(code) == 7 and code.isascii() and code.isdigit() for code in municipalities)):
+            raise DataUnavailable('A cobertura do catálogo nacional NASA está incompleta ou inválida.')
+        unavailable = len(missing) + len(municipalities) - available
+        total = available + unavailable
+    return {
+        'available': available,
+        'unavailable': unavailable,
+        'total': total,
+        'scope': 'national' if total is not None else 'pilot',
+        'source': data['source'],
+        'scenario': data['scenario'],
+        'future_period': data['future_period'],
+        'generated_at': data['generated_at'],
+    }
 
 
 def nasa_projection(ibge_id: str) -> dict:
@@ -32,11 +80,10 @@ def nasa_projection(ibge_id: str) -> dict:
     municipality = data['municipalities'].get(ibge_id)
     if not municipality:
         raise ResourceNotFound('Não há projeção NASA válida disponível para este município.')
-    members = municipality.get('members', [])
-    keys = ('historical_temperature_c', 'projected_temperature_c', 'historical_precipitation_mm_year', 'projected_precipitation_mm_year', 'cell_longitude', 'cell_latitude')
-    if (len(members) != 3 or {member.get('model') for member in members} != EXPECTED_MODELS
-        or any(not isinstance(member.get(key), (int, float)) or isinstance(member.get(key), bool) or not math.isfinite(member[key]) for member in members for key in keys)):
+    if not _valid_municipality(municipality):
         raise DataUnavailable('Os dados NASA deste município estão incompletos ou inválidos.')
+    members = municipality['members']
+    keys = MEMBER_KEYS
     enriched = [{**member, 'temperature_change_c': member['projected_temperature_c'] - member['historical_temperature_c'], 'precipitation_change_mm_year': member['projected_precipitation_mm_year'] - member['historical_precipitation_mm_year']} for member in members]
     average = {key: fmean(member[key] for member in enriched) for key in (*keys[:4], 'temperature_change_c', 'precipitation_change_mm_year')}
     return {
