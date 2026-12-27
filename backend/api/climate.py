@@ -12,6 +12,7 @@ from backend.processing.climate_analog import climate_analog
 from backend.processing.climate_projection import _municipal_point, climate_projection
 from backend.processing.enso_pilot import pilot_result
 from backend.processing.enso_national import national_result
+from backend.processing.nasa_projection import nasa_projection
 
 router = APIRouter(prefix='/climate', tags=['climate'])
 
@@ -68,6 +69,13 @@ def municipality_cemaden_pilot(
 ) -> dict:
     root = FilePath(settings.processed_data_dir)
     return cemaden_pilot_result(root / 'cemaden_pilot', root / 'enso_pilot', ibge_id)
+
+
+@router.get('/municipalities/{ibge_id}/nasa-projection')
+def municipality_nasa_projection(
+    ibge_id: Annotated[str, Path(pattern=r'^[0-9]{7}$')],
+) -> dict:
+    return nasa_projection(ibge_id)
 
 
 @router.get('/municipalities/{ibge_id}/projection')

@@ -1,5 +1,25 @@
 # Projeções climáticas exploratórias
 
+## Piloto público NASA
+
+A ficha e o resumo do mapa priorizam o piloto **NASA NEX-GDDP-CMIP6 v2.0** para João Monlevade (`3136207`) e Belo Horizonte (`3106200`). O catálogo inclui apenas o cenário **SSP2-4.5**, o período futuro **2041–2060** e a referência histórica **1995–2014** simulada por cada modelo. Outros municípios, períodos e cenários não estão cobertos por este piloto. Os cálculos WorldClim descritos abaixo permanecem disponíveis quando seus arquivos estiverem instalados e o município não for contemplado pelo piloto NASA.
+
+São usados três modelos, ACCESS-CM2, MIROC6 e MPI-ESM1-2-HR, membro `r1i1p1f1`, extraídos do [catálogo oficial NASA](https://ds.nccs.nasa.gov/thredds/catalog/AMES/NEX/GDDP-CMIP6/catalog.html). O [registro público](https://registry.opendata.aws/nex-gddp-cmip6/) identifica o conjunto como CC0. A referência histórica é **simulada**, não é observação meteorológica; o piloto não representa o clima atual, não estima ENSO, eventos extremos, riscos, probabilidades ou a aparência futura da cidade. Não há validação independente com estações locais nem revisão por especialistas.
+
+Para cada município é usada a célula de 0,25° mais próxima do ponto interior derivado da malha IBGE 2025; o resultado não é a média espacial do município. A temperatura diária `tas` em Kelvin é convertida para °C, calculada a média de cada ano e depois a média dos 20 anos. A precipitação diária `pr` em kg/m²/s é multiplicada por 86.400 para obter mm/dia, somada por ano e depois calculada a média dos 20 totais anuais. O conjunto NASA pode conter dias interpolados ou repetidos para padronização de calendários; não tratá-los como observações. As diferenças de cada modelo usam sua própria simulação histórica. Os cartões agregados são médias aritméticas dos três modelos com pesos iguais, não a previsão mais provável nem um intervalo de confiança.
+
+Os 240 recortes NetCDF anuais são obtidos via serviço oficial NASA THREDDS com uma caixa geográfica que cobre os dois pontos, validados quanto a unidade, dimensões, dias, valores ausentes e célula correspondente. As assinaturas SHA-256 registradas no catálogo identificam os **recortes recebidos**, não são assinaturas oficiais dos arquivos globais. O catálogo registra endereço de origem, data de coleta e versão. Os dados são calculados localmente e o catálogo resumido é incluído na aplicação; não são feitas centenas de consultas à NASA a cada visitante. A expansão exige nova coleta, validação, revisão de cobertura e cuidado com recursos do serviço.
+
+Para reproduzir o piloto, com Python e as dependências do backend instaladas:
+
+```sh
+python -m backend.processing.prepare_nasa_projection_pilot --workers 4
+```
+
+Os recortes são guardados em cache temporário local; o comando só publica um catálogo quando todos os arquivos forem conferidos. O endpoint é `GET /api/v1/climate/municipalities/{codigo_ibge}/nasa-projection`; um município fora do piloto retorna indisponível, não valores de uma cidade vizinha.
+
+## Modelo local WorldClim
+
 ## O que foi integrado
 
 A ficha municipal consulta automaticamente, ao abrir ou ao mudar período e cenário, a temperatura média anual (BIO1) e a precipitação anual (BIO12) da referência WorldClim 2.1 de **1970–2000**, comparando-as com projeções WorldClim/CMIP6 de **três modelos — ACCESS-CM2, MIROC6 e MPI-ESM1-2-HR — nos cenários SSP1-2.6 e SSP2-4.5 e nos períodos 2021–2040, 2041–2060 e 2061–2080**. Na interface, os períodos são identificados como curto, médio e longo prazo, respectivamente; são rótulos de navegação, não previsão meteorológica. O final do século (2081–2100) não está integrado. O seletor de cidades candidatas é independente do seletor de projeção e continua usando apenas ACCESS-CM2/SSP2-4.5. Os valores são médias de períodos, nunca previsão para um dia ou ano específico.
@@ -54,7 +74,7 @@ A ficha oferece, sob demanda, uma imagem regional diária [IMERG da NASA GIBS](h
 ## Outras fontes e próximos passos
 
 - Para apresentar as condições atuais em valores numéricos, integrar e validar observações recentes de estações meteorológicas, incluindo fonte, período, localização, cobertura e tratamento de falhas. A imagem regional de satélite não substitui essa integração; a referência de 1970–2000 permanece histórica.
-- [NASA NEX-GDDP-CMIP6](https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6): cobertura global incluindo o Brasil, resolução de 0,25°, dados diários históricos e futuros, úteis para estudar extremos com metodologia própria. O volume total é grande; usar recortes e conferir modelo, calendário, versão, unidades e condições de cada arquivo. A nota técnica da versão 1 informa CC0 para os produtos NEX desde 2022; confira a licença e citação aplicáveis à versão efetivamente usada. Este conjunto ainda não está integrado.
+- [NASA NEX-GDDP-CMIP6](https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6): o piloto público de dois municípios está integrado conforme descrito acima; a cobertura nacional, outros cenários e períodos permanecem pendentes.
 - Ampliar para vários modelos, cenários e períodos e comparar a dispersão dos resultados; validar a adequação regional e a disponibilidade de dados em municípios costeiros.
 - Para analogias, comparar temperatura mínima, máxima e precipitação por estação, com referência, cenários e modelos compatíveis. Quantificar qualidade da correspondência e situações sem análogo, sem confundir proximidade relativa com equivalência climática.
 

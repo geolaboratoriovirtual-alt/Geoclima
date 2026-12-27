@@ -10,7 +10,7 @@ Primeira versão funcional de uma plataforma científica para consulta territori
 - Busca de municípios por nome ou código IBGE, incluindo o Distrito Federal no recorte municipal oficial; a seleção no mapa apresenta um resumo do cenário climático quando os dados estão instalados.
 - Mapa MapLibre com os 27 estados e malha municipal carregada somente após seleção da UF.
 - Consulta opcional aos dados locais fornecidos: população, área, densidade derivada e recorte visual de vegetação e uso.
-- Projeção climática exploratória em ponto municipal, busca experimental de cidades candidatas a análogo e imagem de precipitação NASA sob demanda; dados, métodos e licenças em [Projeções climáticas](docs/PROJECOES_CLIMATICAS.md).
+- Projeção climática exploratória com NASA NEX-GDDP-CMIP6 para João Monlevade e Belo Horizonte (piloto SSP2-4.5, 2041–2060), além do modelo WorldClim local quando instalado; dados, métodos e limitações em [Projeções climáticas](docs/PROJECOES_CLIMATICAS.md).
 - Resumos dos setores de risco do arquivo local, quando preparados; cobertura parcial e limitações em [Dados locais](docs/DADOS_LOCAIS.md).
 - Fichas territoriais rastreáveis, comparação de até quatro municípios e comparação da composição territorial dos estados.
 - FastAPI com paginação, compressão, cache HTTP e fallback explícito quando o PostGIS não está configurado.

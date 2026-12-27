@@ -25,7 +25,7 @@ const number = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFracti
 const difference = (value: number) => `${value > 0 ? '+' : ''}${number(value)}`
 const coordinate = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 }).format(value)
 
-export function ClimateProjectionPanel({ ibgeId, municipalityName }: { ibgeId: string; municipalityName: string }) {
+export function ClimateProjectionPanel({ ibgeId, municipalityName, pilotFallback = false }: { ibgeId: string; municipalityName: string; pilotFallback?: boolean }) {
   const [projection, setProjection] = useState<Projection | null>(null)
   const [period, setPeriod] = useState<ClimatePeriod>('2061-2080')
   const [scenario, setScenario] = useState<ClimateScenario>('ssp245')
@@ -41,10 +41,10 @@ export function ClimateProjectionPanel({ ibgeId, municipalityName }: { ibgeId: s
     setLoading(true)
     api<Projection>(`/climate/municipalities/${ibgeId}/projection?period=${period}&scenario=${scenario}`, { signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setProjection(result) })
-      .catch((reason: unknown) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Não foi possível obter a projeção.') })
+      .catch((reason: unknown) => { if (!controller.signal.aborted) setError(`${pilotFallback ? 'O piloto NASA ainda não está disponível para este município. Fonte alternativa: ' : ''}${reason instanceof Error ? reason.message : 'Não foi possível obter a projeção.'}`) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [ibgeId, period, scenario, attempt])
+  }, [ibgeId, period, scenario, attempt, pilotFallback])
 
   return <section aria-label="Situação para os próximos anos" className="overflow-hidden rounded-[24px] border border-[#c5dcd8] bg-surface shadow-[0_8px_28px_rgba(33,81,78,.07)]">
     <div className="bg-[#e7f1e8] p-6 sm:p-8">
