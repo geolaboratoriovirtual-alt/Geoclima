@@ -41,7 +41,7 @@ export function ClimateProjectionPanel({ ibgeId, municipalityName, pilotFallback
     setLoading(true)
     api<Projection>(`/climate/municipalities/${ibgeId}/projection?period=${period}&scenario=${scenario}`, { signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setProjection(result) })
-      .catch((reason: unknown) => { if (!controller.signal.aborted) setError(`${pilotFallback ? 'O piloto NASA ainda não está disponível para este município. Fonte alternativa: ' : ''}${reason instanceof Error ? reason.message : 'Não foi possível obter a projeção.'}`) })
+      .catch((reason: unknown) => { if (!controller.signal.aborted) setError(`${pilotFallback ? 'Não há projeção NASA válida disponível para este município. Fonte alternativa: ' : ''}${reason instanceof Error ? reason.message : 'Não foi possível obter a projeção.'}`) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [ibgeId, period, scenario, attempt, pilotFallback])

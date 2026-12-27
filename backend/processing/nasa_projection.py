@@ -7,15 +7,17 @@ from statistics import fmean
 from backend.errors import DataUnavailable, ResourceNotFound
 
 CATALOG = Path(__file__).resolve().parent.parent / 'data' / 'nasa_projection_pilot.json'
+NATIONAL_CATALOG = Path(__file__).resolve().parent.parent / 'data' / 'nasa_projection_national.json'
 EXPECTED_MODELS = {'ACCESS-CM2', 'MIROC6', 'MPI-ESM1-2-HR'}
 
 
 @lru_cache(maxsize=1)
 def _catalog() -> dict:
     try:
-        with CATALOG.open(encoding='utf-8') as file:
+        path = NATIONAL_CATALOG if NATIONAL_CATALOG.is_file() else CATALOG
+        with path.open(encoding='utf-8') as file:
             data = json.load(file)
-        if (not isinstance(data, dict) or data.get('methodology_version') != 'nasa-nex-pilot-1'
+        if (not isinstance(data, dict) or data.get('methodology_version') not in {'nasa-nex-pilot-1', 'nasa-nex-national-1'}
             or data.get('reference_period') != '1995-2014' or data.get('future_period') != '2041-2060'
             or data.get('scenario') != 'SSP2-4.5' or not isinstance(data.get('municipalities'), dict)
             or not isinstance(data.get('files'), list) or len(data['files']) != 240):
@@ -29,7 +31,7 @@ def nasa_projection(ibge_id: str) -> dict:
     data = _catalog()
     municipality = data['municipalities'].get(ibge_id)
     if not municipality:
-        raise ResourceNotFound('O piloto NASA ainda não possui projeções para este município.')
+        raise ResourceNotFound('Não há projeção NASA válida disponível para este município.')
     members = municipality.get('members', [])
     keys = ('historical_temperature_c', 'projected_temperature_c', 'historical_precipitation_mm_year', 'projected_precipitation_mm_year', 'cell_longitude', 'cell_latitude')
     if (len(members) != 3 or {member.get('model') for member in members} != EXPECTED_MODELS
@@ -43,5 +45,5 @@ def nasa_projection(ibge_id: str) -> dict:
         'source': {key: data[key] for key in ('source', 'source_url', 'reference_period', 'future_period', 'scenario', 'resolution', 'methodology_version', 'generated_at', 'files')},
         'average': average,
         'members': enriched,
-        'notice': 'Piloto limitado a João Monlevade e Belo Horizonte, cenário SSP2-4.5 e período 2041–2060. Dados de célula de 0,25 grau; referência histórica simulada por cada modelo, não observações. As projeções não são previsões meteorológicas e não foram validadas com observações locais.',
+        'notice': ('Piloto limitado a João Monlevade e Belo Horizonte. ' if data['methodology_version'] == 'nasa-nex-pilot-1' else 'Cobertura nacional sujeita à disponibilidade de dados válidos. ') + 'Cenário SSP2-4.5 e período 2041–2060. Dados de célula de 0,25 grau; referência histórica simulada por cada modelo, não observações. As projeções não são previsões meteorológicas e não foram validadas com observações locais.',
     }

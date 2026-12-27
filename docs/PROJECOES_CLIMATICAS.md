@@ -2,7 +2,7 @@
 
 ## Piloto público NASA
 
-A ficha e o resumo do mapa priorizam o piloto **NASA NEX-GDDP-CMIP6 v2.0** para João Monlevade (`3136207`) e Belo Horizonte (`3106200`). O catálogo inclui apenas o cenário **SSP2-4.5**, o período futuro **2041–2060** e a referência histórica **1995–2014** simulada por cada modelo. Outros municípios, períodos e cenários não estão cobertos por este piloto. Os cálculos WorldClim descritos abaixo permanecem disponíveis quando seus arquivos estiverem instalados e o município não for contemplado pelo piloto NASA.
+A ficha e o resumo do mapa usam o catálogo nacional NASA quando instalado e, caso contrário, recorrem ao piloto **NASA NEX-GDDP-CMIP6 v2.0** para João Monlevade (`3136207`) e Belo Horizonte (`3106200`). Ambos incluem apenas o cenário **SSP2-4.5**, o período futuro **2041–2060** e a referência histórica **1995–2014** simulada por cada modelo. Outros períodos e cenários não estão cobertos. Os cálculos WorldClim descritos abaixo permanecem disponíveis quando seus arquivos estiverem instalados e não houver resultado NASA para o município.
 
 São usados três modelos, ACCESS-CM2, MIROC6 e MPI-ESM1-2-HR, membro `r1i1p1f1`, extraídos do [catálogo oficial NASA](https://ds.nccs.nasa.gov/thredds/catalog/AMES/NEX/GDDP-CMIP6/catalog.html). O [registro público](https://registry.opendata.aws/nex-gddp-cmip6/) identifica o conjunto como CC0. A referência histórica é **simulada**, não é observação meteorológica; o piloto não representa o clima atual, não estima ENSO, eventos extremos, riscos, probabilidades ou a aparência futura da cidade. Não há validação independente com estações locais nem revisão por especialistas.
 
@@ -17,6 +17,16 @@ python -m backend.processing.prepare_nasa_projection_pilot --workers 4
 ```
 
 Os recortes são guardados em cache temporário local; o comando só publica um catálogo quando todos os arquivos forem conferidos. O endpoint é `GET /api/v1/climate/municipalities/{codigo_ibge}/nasa-projection`; um município fora do piloto retorna indisponível, não valores de uma cidade vizinha.
+
+## Expansão nacional NASA
+
+A coleta nacional foi concluída. Dos 5.571 territórios do catálogo IBGE 2025, 5.560 têm resultados que passaram pelos filtros técnicos e 11 estão indisponíveis. A expansão usa os mesmos três modelos, períodos e cenário do piloto e mantém a célula mais próxima do ponto municipal, não a média de sua área. Pontos que não passam pelos filtros em qualquer mês ou modelo são listados como indisponíveis; não são preenchidos com zero nem por municípios vizinhos.
+
+Os 11 territórios apresentam, em pelo menos um dia simulado, precipitação acima do limite conservador de 864 mm/dia usado neste processamento. Uma verificação independente de três casos confirmou esses valores nos recortes originais; eles não devem ser tratados automaticamente como observações nem descartados como erro da fonte. Sua interpretação e o limite adotado requerem revisão especializada antes de ampliar a cobertura. Códigos IBGE: 1718501, 1720937, 2205607, 2909406, 3111150, 3152131, 3170479, 5200803, 5207907, 5209903 e 5220686.
+
+Para preparar o catálogo nacional, execute `python -m backend.processing.prepare_nasa_projection_national --workers 2`. São 2.880 recortes mensais nacionais, com cache retomável em `data/processed/nasa_national/`; o processo pode ser demorado e consome tráfego de rede considerável. O cache contém somas mensais e metadados, não os arquivos NetCDF originais, e sua integridade é verificada antes do reuso. Cada recorte é validado por unidade, calendário, coordenadas e valores válidos, e os SHA-256 identificam os recortes recebidos, não assinaturas oficiais da NASA.
+
+O catálogo é gerado em `data/processed/nasa_projection_national.json` após todos os recortes serem coletados e verificados. A conferência técnica verificou a cobertura, os três modelos, as coordenadas e os valores finitos, além de comparar todos os resultados das duas cidades-piloto e 15 extrações anuais independentes em cinco regiões. Essas conferências não constituem validação científica: a comparação com observações e a revisão por especialistas continuam pendentes. Até sua conclusão, os resultados devem ser tratados exclusivamente como exploratórios, não como previsões, alertas ou base única para decisões. O catálogo pode ser instalado em `backend/data/nasa_projection_national.json`; sem ele, a aplicação mantém o piloto de duas cidades.
 
 ## Modelo local WorldClim
 
@@ -74,7 +84,7 @@ A ficha oferece, sob demanda, uma imagem regional diária [IMERG da NASA GIBS](h
 ## Outras fontes e próximos passos
 
 - Para apresentar as condições atuais em valores numéricos, integrar e validar observações recentes de estações meteorológicas, incluindo fonte, período, localização, cobertura e tratamento de falhas. A imagem regional de satélite não substitui essa integração; a referência de 1970–2000 permanece histórica.
-- [NASA NEX-GDDP-CMIP6](https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6): o piloto público de dois municípios está integrado conforme descrito acima; a cobertura nacional, outros cenários e períodos permanecem pendentes.
+- [NASA NEX-GDDP-CMIP6](https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6): o catálogo nacional exploratório está integrado conforme descrito acima; validação independente, outros cenários e períodos permanecem pendentes.
 - Ampliar para vários modelos, cenários e períodos e comparar a dispersão dos resultados; validar a adequação regional e a disponibilidade de dados em municípios costeiros.
 - Para analogias, comparar temperatura mínima, máxima e precipitação por estação, com referência, cenários e modelos compatíveis. Quantificar qualidade da correspondência e situações sem análogo, sem confundir proximidade relativa com equivalência climática.
 
